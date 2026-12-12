@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مِرسم الإنفوغرافيك</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef0;color:#12262b;font:500 15px/1.7 Cairo,Tahoma,sans-serif}
+main{display:grid;grid-template-columns:1fr minmax(260px,420px);gap:20px;max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:26px}h2{font-size:17px;margin:20px 0 6px;border-bottom:2px solid #0e6b70}
+input,textarea,select,button{font:inherit;width:100%;padding:8px;border:1px solid #9db1b5;border-radius:6px;background:#fff;color:inherit}
+input[type=color]{height:40px;padding:2px}
+textarea{min-height:90px;margin-top:6px}
+button{background:#0e6b70;color:#fff;border:0;cursor:pointer;margin-top:6px}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
+canvas{width:100%;max-height:80vh;object-fit:contain;position:sticky;top:10px}
+#msg{min-height:24px;color:#8a3b00}
+@media(max-width:700px){main{grid-template-columns:1fr}canvas{position:static}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>مِرسم الإنفوغرافيك</h1>
+<h2>1. اكتب فكرتك</h2>
+<input id="idea" placeholder="مثال: خمس عادات تقوي التركيز">
+<button id="copy">انسخ البرومبت</button>
+<textarea id="prompt" readonly hidden></textarea>
+<h2>2. الصق رد المساعد</h2>
+<textarea id="json" dir="ltr" placeholder='{"scenes":[...]}'></textarea>
+<button id="apply">حوّله إلى تصميم</button>
+<div id="msg" role="status"></div>
+<h2>3. عدّل</h2>
+<div class="row"><label>المشهد<select id="scene"></select></label><button id="add">مشهد جديد</button><button id="del">احذف المشهد</button></div>
+<div class="row"><label>القالب<select id="tpl"><option value="list">قائمة</option><option value="steps">خطوات</option><option value="compare">مقارنة</option><option value="timeline">خط زمني</option><option value="stats">إحصائيات</option></select></label><label>المدة (ثانية)<input id="dur" type="number" min="2" max="30"></label></div>
+<input id="title" aria-label="العنوان">
+<textarea id="items" aria-label="العناصر، كل عنصر في سطر"></textarea>
+<small>كل عنصر في سطر. للإحصائيات: الرقم | الوصف</small>
+<div class="row"><label>الخلفية<input type="color" id="bg"></label><label>النص<input type="color" id="fg"></label><label>التمييز<input type="color" id="ac"></label></div>
+<div class="row"><label>المقاس<select id="size"><option value="1080x1920">9:16</option><option value="1080x1080">1:1</option><option value="1920x1080">16:9</option></select></label><label>صورة خلفية<input type="file" id="img" accept="image/*"></label><label>خط خاص<input type="file" id="font" accept=".ttf,.otf,.woff,.woff2"></label></div>
+<label><input type="checkbox" id="sfx" style="width:auto"> مؤثر صوتي خفيف في الفيديو</label>
+<h2>4. صدّر</h2>
+<div class="row"><button id="png">PNG</button><button id="jpg">JPG</button><button id="vid">فيديو</button></div>
+<div class="row"><button id="play">معاينة الحركة</button><button id="save">نزّل المشروع</button><label>افتح مشروعاً<input type="file" id="load" accept=".json"></label></div>
+</section>
+<canvas id="c"></canvas>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
