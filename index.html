@@ -1,52 +1,145 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مِرسم الإنفوغرافيك</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ClipForge Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#e9eef0;color:#12262b;font:500 15px/1.7 Cairo,Tahoma,sans-serif}
-main{display:grid;grid-template-columns:1fr minmax(260px,420px);gap:20px;max-width:1000px;margin:auto;padding:16px}
-h1{margin:0;font-size:26px}h2{font-size:17px;margin:20px 0 6px;border-bottom:2px solid #0e6b70}
-input,textarea,select,button{font:inherit;width:100%;padding:8px;border:1px solid #9db1b5;border-radius:6px;background:#fff;color:inherit}
-input[type=color]{height:40px;padding:2px}
-textarea{min-height:90px;margin-top:6px}
-button{background:#0e6b70;color:#fff;border:0;cursor:pointer;margin-top:6px}
-.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
-canvas{width:100%;max-height:80vh;object-fit:contain;position:sticky;top:10px}
-#msg{min-height:24px;color:#8a3b00}
-@media(max-width:700px){main{grid-template-columns:1fr}canvas{position:static}}
+html,body{margin:0;height:100%;background:#0e0e12;color:#f2f2f5;font:14px system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;max-width:720px;margin:auto}
+header,.bar{display:flex;align-items:center;gap:8px;padding:8px 12px}
+header b{flex:1;font-size:17px}
+button,select,input,textarea{font:inherit;color:inherit;background:#23232c;border:0;border-radius:10px;padding:9px 12px}
+button{cursor:pointer;white-space:nowrap}
+.go{background:#22e0d0;color:#06201d;font-weight:700}
+#view{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;background:#000}
+canvas{max-width:100%;max-height:100%}
+#seek{flex:1;padding:0;accent-color:#22e0d0}
+#track{display:flex;gap:3px;overflow-x:auto;padding:6px 12px;min-height:70px;flex:none}
+.clip{flex:none;height:56px;overflow:hidden;text-overflow:ellipsis;text-align:left;background:#30304a;border:2px solid transparent}
+.clip.on{border-color:#22e0d0}
+nav{display:flex;overflow-x:auto;gap:6px;padding:8px;background:#17171e;flex:none}
+nav button{flex:1}
+#panel{background:#17171e;padding:0 12px 10px;max-height:30vh;overflow:auto;flex:none}
+#panel>*{width:100%;margin-top:8px}
+label{display:block;color:#a9a9b8}label>*{width:100%}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
-<section>
-<h1>مِرسم الإنفوغرافيك</h1>
-<h2>1. اكتب فكرتك</h2>
-<input id="idea" placeholder="مثال: خمس عادات تقوي التركيز">
-<button id="copy">انسخ البرومبت</button>
-<textarea id="prompt" readonly hidden></textarea>
-<h2>2. الصق رد المساعد</h2>
-<textarea id="json" dir="ltr" placeholder='{"scenes":[...]}'></textarea>
-<button id="apply">حوّله إلى تصميم</button>
-<div id="msg" role="status"></div>
-<h2>3. عدّل</h2>
-<div class="row"><label>المشهد<select id="scene"></select></label><button id="add">مشهد جديد</button><button id="del">احذف المشهد</button></div>
-<div class="row"><label>القالب<select id="tpl"><option value="list">قائمة</option><option value="steps">خطوات</option><option value="compare">مقارنة</option><option value="timeline">خط زمني</option><option value="stats">إحصائيات</option></select></label><label>المدة (ثانية)<input id="dur" type="number" min="2" max="30"></label></div>
-<input id="title" aria-label="العنوان">
-<textarea id="items" aria-label="العناصر، كل عنصر في سطر"></textarea>
-<small>كل عنصر في سطر. للإحصائيات: الرقم | الوصف</small>
-<div class="row"><label>الخلفية<input type="color" id="bg"></label><label>النص<input type="color" id="fg"></label><label>التمييز<input type="color" id="ac"></label></div>
-<div class="row"><label>المقاس<select id="size"><option value="1080x1920">9:16</option><option value="1080x1080">1:1</option><option value="1920x1080">16:9</option></select></label><label>صورة خلفية<input type="file" id="img" accept="image/*"></label><label>خط خاص<input type="file" id="font" accept=".ttf,.otf,.woff,.woff2"></label></div>
-<label><input type="checkbox" id="sfx" style="width:auto"> مؤثر صوتي خفيف في الفيديو</label>
-<h2>4. صدّر</h2>
-<div class="row"><button id="png">PNG</button><button id="jpg">JPG</button><button id="vid">فيديو</button></div>
-<div class="row"><button id="play">معاينة الحركة</button><button id="save">نزّل المشروع</button><label>افتح مشروعاً<input type="file" id="load" accept=".json"></label></div>
-</section>
-<canvas id="c"></canvas>
-</main>
-<script src="app.js"></script>
+<header><b>ClipForge</b><button id="undo">Undo</button><select id="ratio" aria-label="Aspect ratio"><option value="1080x1920">9:16</option><option value="1080x1080">1:1</option><option value="1920x1080">16:9</option></select><button class="go" id="export">Export</button></header>
+<div id="view"><canvas id="c"></canvas></div>
+<div class="bar"><button id="play">Play</button><input type="range" id="seek" min="0" step="0.05" value="0" aria-label="Timeline position"><span id="time"></span></div>
+<div id="track"></div>
+<div class="bar" style="overflow-x:auto"><button id="split">Split</button><button id="dup">Duplicate</button><button id="left">Move left</button><button id="right">Move right</button><button id="del">Delete</button></div>
+<div id="panel"></div>
+<nav><button id="media">+ Media</button><button id="card">+ Scene</button><button data-p="text">Text</button><button data-p="style">Effects</button><button data-p="audio">Audio</button><button data-p="ai">AI script</button></nav>
+<input type="file" id="files" accept="video/*,image/*" multiple hidden>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+const make=o=>({type:'card',title:'Your title',items:'First point\nSecond point',dur:4,start:0,fx:'none',tr:'fade',bg:'#5b3df5',...o});
+let clips=[make()],sel=0,t=0,playing=false,history=[],panel='text',music=null,actx,out,rec,last=0;
+const total=()=>clips.reduce((s,k)=>s+k.dur,0);
+function at(time){let s=0;for(let i=0;i<clips.length;i++){if(time<s+clips[i].dur||i==clips.length-1)return{i,k:clips[i],local:time-s,begin:s};s+=clips[i].dur}}
+const snap=()=>{history.push(clips.map(k=>({...k})));if(history.length>40)history.shift()};
+const save=()=>{try{localStorage.setItem('clipforge',JSON.stringify(clips.filter(k=>k.type=='card')))}catch{}};
+
+function wrap(text,w){const l=[''];for(const word of text.split(' ')){const n=(l.at(-1)+' '+word).trim();if(x.measureText(n).width>w&&l.at(-1))l.push(word);else l[l.length-1]=n}return l}
+function write(text,y,size,W){x.font=`800 ${size}px system-ui,sans-serif`;x.direction=/[\u0600-\u06FF]/.test(text)?'rtl':'ltr';const l=wrap(text,W*.82);l.forEach((s,i)=>x.fillText(s,W/2,y+i*size*1.4,W*.86));return l.length*size*1.4}
+function draw(){
+  const [W,H]=$('ratio').value.split('x').map(Number);
+  if(c.width!=W||c.height!=H){c.width=W;c.height=H}
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  if(!clips.length)return;
+  const {k,local}=at(t),p=Math.min(1,local/.5),e=1-(1-p)**3;
+  x.save();
+  if(k.tr=='fade')x.globalAlpha=e;
+  if(k.tr=='slide')x.translate((1-e)*W,0);
+  if(k.tr=='zoom'){const z=1.3-.3*e;x.translate(W/2,H/2);x.scale(z,z);x.translate(-W/2,-H/2)}
+  x.filter=k.fx;
+  if(k.el){const w=k.el.videoWidth||k.el.width,h=k.el.videoHeight||k.el.height;if(w){const s=Math.max(W/w,H/h);x.drawImage(k.el,(W-w*s)/2,(H-h*s)/2,w*s,h*s)}}
+  else{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,k.bg);g.addColorStop(1,'#0b0b18');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  x.filter='none';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#000a';x.shadowBlur=18;x.fillStyle='#fff';
+  const u=Math.min(W,H);
+  let y=H*.18;if(k.title)y+=write(k.title,y,u*.075,W)+H*.05;
+  k.items.split('\n').filter(Boolean).forEach((item,i)=>{
+    const a=Math.max(0,Math.min(1,(local-.4-i*.35)/.4));
+    x.save();x.globalAlpha*=a;x.translate(0,(1-a)*50);y+=write(item,y,u*.048,W)+H*.035;x.restore();
+  });
+  x.restore();
+}
+function sync(){
+  const cur=clips.length?at(t):null;
+  for(const k of clips)if(k.type=='video'&&k.el!==cur?.k.el)k.el.pause();
+  if(cur?.k.type=='video'){const v=cur.k.el,want=cur.k.start+cur.local;
+    if(Math.abs(v.currentTime-want)>(playing?.3:.05))v.currentTime=want;
+    playing?v.play().catch(()=>{}):v.pause()}
+  if(music){if(playing){if(Math.abs(music.currentTime-t)>.3)music.currentTime=t;music.play().catch(()=>{})}else music.pause()}
+}
+function ui(){$('seek').max=total();$('seek').value=t;$('time').textContent=`${t.toFixed(1)} / ${total().toFixed(1)}s`;$('play').textContent=playing?'Pause':'Play'}
+function track(){
+  $('track').replaceChildren(...clips.map((k,i)=>{const b=document.createElement('button');b.className='clip'+(i==sel?' on':'');b.style.width=Math.max(56,k.dur*26)+'px';b.textContent=(k.type=='card'?k.title:k.type)+' '+k.dur.toFixed(1)+'s';
+    b.onclick=()=>{sel=i;stop();t=clips.slice(0,i).reduce((s,q)=>s+q.dur,0)+Math.min(1.9,k.dur/2);refresh()};return b}));
+}
+function refresh(){sel=Math.max(0,Math.min(sel,clips.length-1));t=Math.min(t,total());track();show();sync();draw();ui();save()}
+
+function field(name,el,value,on){const l=document.createElement('label');l.textContent=name;el.value=value;el.dir='auto';el.onfocus=snap;el.oninput=()=>{on(el.value);draw();save()};el.onchange=()=>{track();ui()};l.append(el);$('panel').append(l)}
+const select=list=>{const s=document.createElement('select');list.forEach(([v,n])=>s.add(new Option(n,v)));return s};
+const input=type=>Object.assign(document.createElement('input'),{type});
+function button(name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;$('panel').append(b)}
+function show(){
+  $('panel').replaceChildren();const k=clips[sel];
+  if(panel=='ai'){
+    const idea=Object.assign(input('text'),{placeholder:'Video idea, e.g. 4 habits for better sleep'});$('panel').append(idea);
+    button('1. Copy prompt',async()=>{const p=`Write a short infographic video about: ${idea.value}. Reply with JSON only: {"scenes":[{"title":"...","items":["..."],"duration":4}]}. 3 to 5 scenes, max 3 short items each. Do not invent facts.`;try{await navigator.clipboard.writeText(p);alert('Prompt copied. Paste it into any AI assistant, then copy its reply.')}catch{prompt('Copy this:',p)}});
+    const box=Object.assign(document.createElement('textarea'),{placeholder:"2. Paste the assistant's reply here (not the prompt)",rows:3,dir:'auto'});$('panel').append(box);
+    button('3. Build scenes',()=>{try{const r=box.value,d=JSON.parse(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1));const n=d.scenes.map(s=>make({title:String(s.title||''),items:[].concat(s.items||[]).join('\n'),dur:Math.min(30,Math.max(1,+s.duration||4))}));if(!n.length||n.some(s=>s.title=='...'))throw 0;snap();clips=n;sel=0;t=0;panel='text';refresh()}catch{alert("That isn't a valid reply. Paste the assistant's answer, not the prompt you copied.")}});
+    return}
+  if(panel=='audio'){const f=Object.assign(input('file'),{accept:'audio/*'});f.onchange=()=>{if(f.files[0]){music?.pause();music=new Audio(URL.createObjectURL(f.files[0]));show()}};$('panel').append(f);if(music)button('Remove music',()=>{music.pause();music=null;show()});return}
+  if(!k)return;
+  if(panel=='text'){field('Title',input('text'),k.title,v=>k.title=v);field('Points (one per line)',document.createElement('textarea'),k.items,v=>k.items=v);field('Duration (seconds)',input('number'),+k.dur.toFixed(1),v=>k.dur=Math.max(.5,Math.min(k.max?k.max-k.start:60,+v||1)))}
+  else{field('Filter',select([['none','None'],['grayscale(1)','Black and white'],['sepia(.7)','Vintage'],['saturate(1.7) contrast(1.1)','Vivid'],['brightness(.55)','Dim'],['blur(8px)','Blur']]),k.fx,v=>k.fx=v);field('Transition',select([['fade','Fade'],['slide','Slide'],['zoom','Zoom'],['cut','Cut']]),k.tr,v=>k.tr=v);if(k.type=='card')field('Background colour',input('color'),k.bg,v=>k.bg=v)}
+}
+
+function hook(el){if(el.hooked)return;const s=actx.createMediaElementSource(el);s.connect(actx.destination);s.connect(out);el.hooked=true}
+function start(){actx??=new AudioContext();out??=actx.createMediaStreamDestination();actx.resume();clips.forEach(k=>k.type=='video'&&hook(k.el));if(music)hook(music);if(t>=total())t=0;playing=true;last=performance.now();sync();ui();requestAnimationFrame(loop)}
+function stop(){playing=false;if(rec?.state=='recording')rec.stop();sync();ui()}
+function loop(now){if(!playing)return;t+=Math.max(0,now-last)/1000;last=now;if(t>=total()){t=total();draw();return stop()}sync();draw();ui();requestAnimationFrame(loop)}
+
+$('play').onclick=()=>playing?stop():start();
+$('seek').oninput=e=>{stop();t=+e.target.value;sel=at(t)?.i||0;track();show();sync();draw();ui()};
+$('export').onclick=()=>{
+  if(!clips.length)return;stop();t=0;start();draw();
+  const stream=c.captureStream(30);out.stream.getAudioTracks().forEach(a=>stream.addTrack(a));
+  const type=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),parts=[];
+  rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6});
+  rec.ondataavailable=e=>parts.push(e.data);
+  rec.onstop=()=>{document.body.inert=false;$('export').textContent='Export';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type}));a.download='clipforge.'+(type.includes('mp4')?'mp4':'webm');a.click()};
+  rec.start();document.body.inert=true;$('export').textContent='Recording…';
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();if(rec)alert('Export stopped early because the app left the screen.')}});
+
+$('media').onclick=()=>$('files').click();
+$('files').onchange=async e=>{
+  stop();snap();
+  for(const f of e.target.files){try{
+    if(f.type.startsWith('video')){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});v.onseeked=draw;const d=isFinite(v.duration)?v.duration:10;clips.push(make({type:'video',el:v,dur:d,max:d,title:'',items:''}))}
+    else clips.push(make({type:'image',el:await createImageBitmap(f),title:'',items:''}));
+  }catch{alert('Could not open '+f.name)}}
+  sel=clips.length-1;e.target.value='';refresh();
+};
+$('card').onclick=()=>{stop();snap();clips.splice(sel+1,0,make());sel=Math.min(sel+1,clips.length-1);panel='text';refresh()};
+$('split').onclick=()=>{const a=at(t);if(!a||a.local<.3||a.k.dur-a.local<.3)return alert('Move the playhead inside a clip first.');stop();snap();clips.splice(a.i,1,{...a.k,dur:a.local},{...a.k,dur:a.k.dur-a.local,start:a.k.start+a.local,tr:'cut'});sel=a.i+1;refresh()};
+$('dup').onclick=()=>{if(!clips[sel])return;stop();snap();clips.splice(sel,0,{...clips[sel]});sel++;refresh()};
+$('del').onclick=()=>{if(!clips[sel])return;stop();snap();clips.splice(sel,1);refresh()};
+const move=d=>{const j=sel+d;if(!clips[j])return;stop();snap();[clips[sel],clips[j]]=[clips[j],clips[sel]];sel=j;refresh()};
+$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
+$('undo').onclick=()=>{if(history.length){stop();clips=history.pop();refresh()}};
+$('ratio').onchange=draw;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{panel=b.dataset.p;show()});
+try{const s=JSON.parse(localStorage.getItem('clipforge'));if(s?.length)clips=s.map(make)}catch{}
+t=1.9;refresh();
+</script>
 </body>
 </html>
